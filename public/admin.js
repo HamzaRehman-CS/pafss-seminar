@@ -58,11 +58,12 @@ function showDashboardView() {
 
 function startAutoSync() {
   stopAutoSync();
+  // Sync every 60s when visible to minimize serverless Fluid Active CPU while staying fresh
   pollIntervalId = setInterval(() => {
     if (adminToken && document.visibilityState !== 'hidden') {
       fetchRegistrations(false);
     }
-  }, 15000);
+  }, 60000);
 }
 
 function stopAutoSync() {

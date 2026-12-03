@@ -55,10 +55,12 @@ function requireAdmin(req, res, next) {
 const NEON_CONNECTION_STRING = process.env.DATABASE_URL ||
   'postgresql://neondb_owner:npg_Nm7ERXpOnG9t@ep-small-recipe-b4becr5v-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require';
 
+const isVercel = Boolean(process.env.VERCEL);
+
 const pool = new Pool({
   connectionString: NEON_CONNECTION_STRING,
   ssl: { rejectUnauthorized: false },
-  max: 15,
+  max: isVercel ? 5 : 15,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 15000,
   keepAlive: true
@@ -81,11 +83,15 @@ async function queryDb(sql, params = []) {
   }
 }
 
-// Local resilient cache fallback
-const DATA_DIR = path.join(__dirname, 'data');
+// Local resilient cache fallback (writes to /tmp on read-only serverless environments like Vercel)
+const DATA_DIR = isVercel ? '/tmp' : path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'usher_registrations.json');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (e) {
+  console.warn('Backup dir notice:', e.message);
 }
 
 function readLocalCache() {
@@ -146,33 +152,40 @@ function mapRegistration(row) {
 }
 
 let dbReady = false;
+let initPromise = null;
 async function initDb() {
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS usher_registrations (
-        id SERIAL PRIMARY KEY,
-        reg_code VARCHAR(32) UNIQUE NOT NULL,
-        full_name VARCHAR(255) NOT NULL,
-        university_id VARCHAR(64) NOT NULL,
-        gender VARCHAR(16) NOT NULL,
-        phone VARCHAR(32) NOT NULL,
-        whatsapp_number VARCHAR(32) NOT NULL,
-        email VARCHAR(255) NOT NULL,
-        program VARCHAR(160) NOT NULL,
-        semester VARCHAR(32) NOT NULL,
-        city VARCHAR(128) NOT NULL,
-        confirmed_availability BOOLEAN NOT NULL DEFAULT TRUE,
-        selection_status VARCHAR(32) NOT NULL DEFAULT 'pending',
-        submitted_at TIMESTAMPTZ DEFAULT NOW()
-      );
-      CREATE INDEX IF NOT EXISTS idx_usher_reg_univ_id ON usher_registrations (UPPER(university_id));
-      CREATE INDEX IF NOT EXISTS idx_usher_reg_submitted ON usher_registrations (submitted_at DESC);
-    `);
-    dbReady = true;
-    console.log('✅ Neon Cloud PostgreSQL connected: table "usher_registrations" verified.');
-  } catch (err) {
-    console.error('⚠️ Neon DB init error:', err.message);
-  }
+  if (dbReady) return;
+  if (initPromise) return initPromise;
+  initPromise = (async () => {
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS usher_registrations (
+          id SERIAL PRIMARY KEY,
+          reg_code VARCHAR(32) UNIQUE NOT NULL,
+          full_name VARCHAR(255) NOT NULL,
+          university_id VARCHAR(64) NOT NULL,
+          gender VARCHAR(16) NOT NULL,
+          phone VARCHAR(32) NOT NULL,
+          whatsapp_number VARCHAR(32) NOT NULL,
+          email VARCHAR(255) NOT NULL,
+          program VARCHAR(160) NOT NULL,
+          semester VARCHAR(32) NOT NULL,
+          city VARCHAR(128) NOT NULL,
+          confirmed_availability BOOLEAN NOT NULL DEFAULT TRUE,
+          selection_status VARCHAR(32) NOT NULL DEFAULT 'pending',
+          submitted_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS idx_usher_reg_univ_id ON usher_registrations (UPPER(university_id));
+        CREATE INDEX IF NOT EXISTS idx_usher_reg_submitted ON usher_registrations (submitted_at DESC);
+      `);
+      dbReady = true;
+      console.log('✅ Neon Cloud PostgreSQL connected: table "usher_registrations" verified.');
+    } catch (err) {
+      initPromise = null;
+      console.error('⚠️ Neon DB init error:', err.message);
+    }
+  })();
+  return initPromise;
 }
 initDb();
 
@@ -625,14 +638,18 @@ function getLocalIp() {
   return 'localhost';
 }
 
-app.listen(PORT, () => {
-  const localIp = getLocalIp();
-  console.log('====================================================');
-  console.log("  USHER'S SOCIETY — OPEN DAY 2026 RECRUITMENT");
-  console.log('  Event Date:  Thursday, 10th December 2026');
-  console.log('  Recruitment: 60 Ushers (30 Male, 30 Female)');
-  console.log(`  Local URL:   http://localhost:${PORT}`);
-  console.log(`  Admin URL:   http://localhost:${PORT}/admin`);
-  console.log(`  Network URL: http://${localIp}:${PORT}`);
-  console.log('====================================================');
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    const localIp = getLocalIp();
+    console.log('====================================================');
+    console.log("  USHER'S SOCIETY — OPEN DAY 2026 RECRUITMENT");
+    console.log('  Event Date:  Thursday, 10th December 2026');
+    console.log('  Recruitment: 60 Ushers (30 Male, 30 Female)');
+    console.log(`  Local URL:   http://localhost:${PORT}`);
+    console.log(`  Admin URL:   http://localhost:${PORT}/admin`);
+    console.log(`  Network URL: http://${localIp}:${PORT}`);
+    console.log('====================================================');
+  });
+}
+
+module.exports = app;
