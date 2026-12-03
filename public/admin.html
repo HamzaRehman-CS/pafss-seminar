@@ -3,500 +3,193 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin &amp; Gate Control Portal | PAF-IAST Science Society</title>
-  <meta name="description" content="Official Admin, Payment Verification & Gate Scanner Portal for PAF-IAST Science Society 2-Day Seminars.">
-  <link rel="icon" type="image/png" href="assets/society_logo.png">
+  <title>Admin Portal — USHER'S Society | PAF-IAST Open Day 2026</title>
+  <meta name="description" content="Official Coordinator & Recruitment Admin Portal for USHER'S Society — PAF-IAST Open Day 2026.">
+  <link rel="icon" type="image/png" href="assets/ushers_logo.png">
 
-  <!-- Modern Clean Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-
-  <!-- Offline-Ready Libraries for QR, PDF & Camera Scanner -->
-  <script src="qrcode.min.js"></script>
-  <script src="jspdf.umd.min.js"></script>
-  <script src="html5-qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="admin-page-body">
+<body>
 
-  <!-- Clean Background (Zero Lag) -->
-  <div class="ambient-bg-container" aria-hidden="true"></div>
-
-  <!-- Admin Top Navbar -->
-  <header class="glass-navbar">
-    <div class="nav-inner">
-      <div class="nav-logos-cluster">
-        <img src="assets/university_logo.png" alt="PAF-IAST University" class="nav-logo-pic">
-        <div class="nav-divider-line"></div>
-        <img src="assets/society_logo.png" alt="PAF-IAST Science Society" class="nav-logo-pic">
-        <div class="nav-headings">
-          <span class="nav-main-title">PAF-IAST Science Society</span>
-          <span class="nav-sub-title">Admin &amp; Gate Verification Portal</span>
+  <!-- ADMIN NAVBAR -->
+  <header class="od-navbar">
+    <div class="od-nav-inner">
+      <div class="od-brand-group">
+        <div class="od-logo-cradle">
+          <img src="assets/university_logo.png" alt="PAF-IAST University Logo" class="od-logo-img">
+          <div class="od-logo-divider"></div>
+          <img src="assets/ushers_logo.png" alt="USHER'S Society Logo" class="od-logo-ushers">
+        </div>
+        <div class="od-brand-titles">
+          <span class="od-brand-name">USHER'S Society</span>
+          <span class="od-brand-sub">Recruitment Admin Portal</span>
         </div>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <span id="nav-active-day-badge" class="active-day-pill day-1" style="font-size: 0.74rem; padding: 4px 10px; display: none;">☀️ Day 1 Gate Active</span>
-        <span id="admin-clock" class="admin-live-clock" style="margin-right: 6px;">--:--:--</span>
-        <a href="/" class="glass-btn-subtle" style="font-size: 0.8rem; padding: 7px 14px;">
-          ← Public Portal
-        </a>
-        <button id="btn-admin-signout" class="glass-btn-subtle" onclick="adminSignOut()" style="display: none; font-size: 0.8rem; padding: 7px 14px;">
+      <div class="od-nav-actions">
+        <a href="/" class="od-btn-ghost-dark">Public Form</a>
+        <button id="btn-admin-logout" class="od-btn-orange" style="display: none; padding: 8px 16px; font-size: 0.82rem;" onclick="handleAdminLogout()">
           Sign Out
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="admin-main-container">
-    
-    <!-- 1. LOGIN SCREEN (When Unauthenticated) -->
-    <div class="admin-login-wrapper" id="admin-login-screen">
-      <div class="admin-login-glass-card">
-        <div class="admin-lock-icon">🛡️</div>
-        <h2>Admin Gate Authorization</h2>
-        <p>Please enter your organizer credentials to access attendee records and gate scanning.</p>
+  <main class="admin-main">
 
-        <form id="admin-login-form" onsubmit="handleLoginSubmit(event)">
-          <div class="glass-form-group" style="text-align: left;">
-            <label for="admin-id-input" class="glass-field-label">Organizer ID</label>
-            <input type="text" id="admin-id-input" required class="clean-glass-input" autocomplete="username">
+    <!-- 1. LOGIN VIEW (Clean, zero credential hints) -->
+    <div class="admin-login-wrap" id="admin-login-screen">
+      <div class="admin-login-card">
+        <div class="admin-login-logos">
+          <img src="assets/university_logo.png" alt="PAF-IAST Logo">
+          <img src="assets/ushers_logo.png" alt="USHER'S Society Logo">
+        </div>
+        <h1 class="form-section-title" style="font-size: 1.35rem; margin-bottom: 6px;">Coordinator Sign In</h1>
+        <p class="form-section-sub" style="margin-bottom: 22px;">
+          Sign in to review Open Day 2026 applicants, manage selections, export Excel sheets, and contact candidates.
+        </p>
+
+        <div class="form-error-banner" id="login-error-banner" role="alert"></div>
+
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+          <div class="form-field" style="text-align: left;">
+            <label for="login-id" class="field-label">Admin ID</label>
+            <input type="text" id="login-id" class="apple-input" autocomplete="username" required>
           </div>
 
-          <div class="glass-form-group" style="text-align: left;">
-            <label for="admin-pass-input" class="glass-field-label">Password</label>
-            <input type="password" id="admin-pass-input" required class="clean-glass-input" autocomplete="current-password">
+          <div class="form-field" style="text-align: left; margin-bottom: 20px;">
+            <label for="login-password" class="field-label">Password</label>
+            <input type="password" id="login-password" class="apple-input" autocomplete="current-password" required>
           </div>
 
-          <button type="submit" class="navy-primary-btn btn-full-width" style="padding: 12px; margin-top: 10px;">
-            <span>Unlock Admin Portal</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          <button type="submit" class="od-btn-navy" id="btn-login-submit" style="width: 100%; padding: 13px; font-size: 0.94rem;">
+            Sign In to Portal
           </button>
         </form>
       </div>
     </div>
 
-    <!-- 2. DASHBOARD SCREEN (When Authenticated) -->
-    <div class="admin-dashboard-container" id="admin-dashboard-screen" style="display: none;">
-      
-      <!-- Live Overview Stats Row (4 Clean Cards) -->
-      <div class="admin-stats-grid-row">
-        <div class="admin-stat-card">
-          <span class="stat-card-label">Total Candidates</span>
-          <span class="stat-card-number" id="dash-total-count">0</span>
-          <span class="stat-card-sub">Registered across portal</span>
-        </div>
+    <!-- 2. DASHBOARD VIEW -->
+    <div id="admin-dashboard-screen" style="display: none;">
 
-        <div class="admin-stat-card">
-          <span class="stat-card-label">Verified Payments</span>
-          <span class="stat-card-number" id="dash-verified-count" style="color: var(--status-green);">0</span>
-          <span class="stat-card-sub" id="dash-revenue-text">Total: 0 PKR</span>
-        </div>
-
-        <div class="admin-stat-card">
-          <span class="stat-card-label">Pending Verification</span>
-          <span class="stat-card-number" id="dash-pending-count" style="color: var(--status-amber);">0</span>
-          <span class="stat-card-sub">300 PKR screenshots awaiting review</span>
-        </div>
-
-        <div class="admin-stat-card">
-          <span class="stat-card-label">Admitted at Gate</span>
-          <span class="stat-card-number" id="dash-checked-count" style="color: var(--navy-primary);">0</span>
-          <span class="stat-card-sub" id="dash-attendance-breakdown">Day 1: 0 • Day 2: 0 (Full: 0)</span>
-        </div>
-      </div>
-
-      <!-- Organized Navigation Tabs (3 Dedicated Sections) -->
-      <div class="admin-nav-tabs-bar">
-        <button class="admin-tab-btn active" id="tab-btn-directory" onclick="switchAdminTab('directory')">
-          <span>📋 Candidates &amp; Payments</span>
-        </button>
-        <button class="admin-tab-btn" id="tab-btn-tickets" onclick="switchAdminTab('tickets')">
-          <span>🎟️ Approved Tickets (<strong id="tab-tickets-count">0</strong>)</span>
-        </button>
-        <button class="admin-tab-btn" id="tab-btn-scanner" onclick="switchAdminTab('scanner')">
-          <span>📷 Gate Scanner &amp; QR Control</span>
-        </button>
-      </div>
-
-      <!-- TAB 1: CANDIDATE DIRECTORY & PAYMENT VERIFICATION -->
-      <section id="tab-pane-directory" class="admin-tab-pane active">
-        <div class="admin-section-box">
-          <div class="box-head-row">
-            <div>
-              <h3>Candidate Directory &amp; Payment Verification</h3>
-              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
-                Review submitted payment screenshots, approve or reject 300 PKR fees, export records, or manage entries.
-              </p>
-            </div>
-            
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="navy-primary-btn" onclick="exportFullAttendanceCSV()" style="padding: 7px 14px; font-size: 0.8rem;">
-                📊 Export 2-Day Attendance (CSV)
-              </button>
-              <button class="glass-btn-subtle" onclick="exportDirectoryCSV()" style="padding: 7px 14px; font-size: 0.8rem;">
-                📄 Export All (CSV)
-              </button>
-              <button class="glass-btn-danger" onclick="confirmDeleteAllCandidates()" style="padding: 7px 14px; font-size: 0.8rem;">
-                🗑️ Delete All Candidates
-              </button>
-            </div>
+      <!-- Overview Stats Cards (Unlimited Applications • 60 Selected Team) -->
+      <section class="admin-stats-grid" aria-label="Recruitment Statistics">
+        <div class="stat-card">
+          <span class="stat-label">Total Applications</span>
+          <div class="stat-value-row">
+            <span class="stat-num" id="stat-total">0</span>
           </div>
+          <span class="stat-sub">Open registration • 60 to be selected</span>
+        </div>
 
-          <!-- Search & Filter Controls -->
-          <div class="dir-filters-bar">
-            <input type="text" id="dir-search-input" placeholder="Search by name, university ID, ticket, phone..." oninput="handleDirectorySearch()" class="clean-glass-input" style="max-width: 380px; padding: 8px 14px; font-size: 0.85rem;">
-            
-            <div class="dir-pills-row">
-              <button class="admin-filter-pill active" id="pill-all" onclick="setFilter('all', this)">All</button>
-              <button class="admin-filter-pill" id="pill-verified" onclick="setFilter('verified', this)">Verified</button>
-              <button class="admin-filter-pill" id="pill-pending" onclick="setFilter('pending', this)">Pending</button>
-              <button class="admin-filter-pill" id="pill-admitted" onclick="setFilter('admitted', this)">Admitted</button>
-            </div>
+        <div class="stat-card">
+          <span class="stat-label">Male Applicants</span>
+          <div class="stat-value-row">
+            <span class="stat-num" id="stat-male" style="color: #1E40AF;">0</span>
           </div>
+          <span class="stat-sub" id="stat-male-selected">0 selected (Team: 30 Male)</span>
+        </div>
 
-          <!-- Candidates Data Table -->
-          <div class="admin-table-scroll-wrap">
-            <table class="admin-data-table">
-              <thead>
-                <tr>
-                  <th>Ticket ID</th>
-                  <th>Candidate Name</th>
-                  <th>Univ ID</th>
-                  <th>Contact Info</th>
-                  <th>Payment Proof</th>
-                  <th>Payment Status</th>
-                  <th>Day 1 Check-In</th>
-                  <th>Day 2 Check-In</th>
-                  <th>Total / Eligibility</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="directory-tbody">
-                <!-- Dynamically populated from Neon DB -->
-              </tbody>
-            </table>
+        <div class="stat-card">
+          <span class="stat-label">Female Applicants</span>
+          <div class="stat-value-row">
+            <span class="stat-num" id="stat-female" style="color: var(--od-orange-deep);">0</span>
           </div>
+          <span class="stat-sub" id="stat-female-selected">0 selected (Team: 30 Female)</span>
+        </div>
 
+        <div class="stat-card">
+          <span class="stat-label">Selected / Pending</span>
+          <div class="stat-value-row">
+            <span class="stat-num" id="stat-selected" style="color: var(--status-green);">0</span>
+          </div>
+          <span class="stat-sub" id="stat-pending">0 pending review</span>
         </div>
       </section>
 
-      <!-- TAB 2: APPROVED TICKETS & GMAIL DISPATCH (ONLY VERIFIED CANDIDATES) -->
-      <section id="tab-pane-tickets" class="admin-tab-pane" style="display: none;">
-        <div class="admin-section-box">
-          <div class="box-head-row">
-            <div>
-              <h3>🎟️ Approved Candidate Tickets &amp; Gmail Dispatch</h3>
-              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
-                Verified attendees eligible for admission. Dispatch personalized Gmail emails and generate high-resolution PDF tickets with working scannable QR codes.
-              </p>
-            </div>
-            
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="navy-primary-btn" onclick="openBatchDispatchModal()" style="padding: 7px 16px; font-size: 0.82rem;">
-                ✉️ Send to All Approved (Batch)
-              </button>
-              <button class="glass-btn-subtle" onclick="downloadAllApprovedTickets()" style="padding: 7px 14px; font-size: 0.8rem;">
-                📥 Download All Tickets (PDF)
-              </button>
-            </div>
+      <!-- Main Registry Panel -->
+      <section class="admin-panel-card">
+        <div class="panel-toolbar">
+          <div>
+            <h2 class="panel-heading">Registered Participants</h2>
           </div>
 
-          <!-- Search & Filter Controls -->
-          <div class="dir-filters-bar">
-            <input type="text" id="tickets-search-input" placeholder="Search approved candidate by name, university ID, ticket, email..." oninput="handleTicketsSearch()" class="clean-glass-input" style="max-width: 420px; padding: 8px 14px; font-size: 0.85rem;">
-            
-            <div style="font-size: 0.82rem; color: var(--navy-primary); font-weight: 700;">
-              Total Approved: <span id="tickets-verified-total">0</span> candidates
-            </div>
-          </div>
-
-          <!-- Approved Candidates Table -->
-          <div class="admin-table-scroll-wrap">
-            <table class="admin-data-table">
-              <thead>
-                <tr>
-                  <th>Ticket ID</th>
-                  <th>Candidate Name</th>
-                  <th>Univ ID</th>
-                  <th>Personal Gmail</th>
-                  <th>Phone</th>
-                  <th>Payment Proof</th>
-                  <th>Ticket Preview</th>
-                  <th>Gmail &amp; PDF Actions</th>
-                </tr>
-              </thead>
-              <tbody id="tickets-tbody">
-                <!-- Dynamically populated with approved candidates only -->
-              </tbody>
-            </table>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- TAB 3: LIVE GATE QR SCANNER & SCAN HISTORY -->
-      <section id="tab-pane-scanner" class="admin-tab-pane" style="display: none;">
-        
-        <!-- Active Event Day Controller Bar -->
-        <div class="active-day-control-card" style="margin-bottom: 16px; padding: 14px 18px; background: #FFFFFF; border: 1.5px solid var(--border-navy); border-radius: var(--radius-card); box-shadow: var(--shadow-sm);">
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <span id="scanner-day-indicator" class="active-day-pill day-1">☀️ Active Gate Mode: DAY 1</span>
-                <span id="scanner-day-badge-hint" style="font-size: 0.82rem; font-weight: 700; color: var(--navy-primary);">Keynote: Dr. Hamad Ali (AMR)</span>
-              </div>
-              <p style="font-size: 0.8rem; color: var(--text-body); margin: 5px 0 0;">
-                All verified candidates can scan once per day. When Day 1 finishes, click the button to start Day 2 admissions.
-              </p>
-            </div>
-            <div>
-              <button id="btn-toggle-event-day" class="navy-primary-btn" onclick="toggleActiveEventDay()" style="font-size: 0.85rem; padding: 9px 18px; display: inline-flex; align-items: center; gap: 6px;">
-                <span>🌅 End Day 1 &amp; Start Day 2</span>
-              </button>
-            </div>
+          <div class="toolbar-actions">
+            <button type="button" class="od-btn-subtle" onclick="fetchRegistrations(true)">
+              🔄 Refresh
+            </button>
+            <button type="button" class="od-btn-orange" onclick="downloadExcelWorkbook()" style="padding: 9px 18px; font-size: 0.84rem;">
+              📊 Download Excel (.xlsx)
+            </button>
+            <button type="button" class="od-btn-danger" onclick="deleteByStatus('pending')" style="font-size: 0.8rem; padding: 8px 13px;">
+              🗑️ Delete Pending
+            </button>
+            <button type="button" class="od-btn-danger" onclick="deleteByStatus('selected')" style="font-size: 0.8rem; padding: 8px 13px;">
+              🗑️ Delete Selected
+            </button>
+            <button type="button" class="od-btn-danger" onclick="deleteAllRegistrations()" style="font-size: 0.8rem; padding: 8px 13px;">
+              🗑️ Delete All
+            </button>
           </div>
         </div>
 
-        <div class="admin-split-workspace">
-          
-          <!-- Left: Scanner Viewfinder & Controls -->
-          <div class="admin-section-box">
-            <div class="box-head-row">
-              <h3>📷 Gate QR Code Scanner</h3>
-              <span class="badge-tag-live">● LIVE GATE CHECK</span>
-            </div>
+        <!-- Search & Filter Bar -->
+        <div class="filter-controls-bar">
+          <input
+            type="text"
+            id="admin-search-input"
+            class="apple-input search-input-admin"
+            placeholder="Search name, ID, phone, program, semester, city..."
+            oninput="applyFilters()"
+          >
 
-            <!-- Viewfinder Area -->
-            <div id="admin-qr-reader" class="scanner-camera-viewfinder"></div>
-
-            <div style="display: flex; gap: 8px; margin: 12px 0;">
-              <button class="navy-primary-btn" id="btn-camera-toggle" onclick="toggleCameraScanner()" style="flex: 1;">
-                📷 Start Camera Scan
-              </button>
-              <label class="glass-btn-subtle" style="cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; padding: 8px 14px;">
-                <span>📁 Upload QR Image</span>
-                <input type="file" id="qr-file-input" accept="image/*" style="display: none;" onchange="handleFileQrScan(event)">
-              </label>
-            </div>
-
-            <!-- Manual Ticket ID Entry -->
-            <div style="display: flex; gap: 8px;">
-              <input type="text" id="manual-ticket-id" placeholder="Ticket ID (e.g. PAFSS-26-001)" class="clean-glass-input" style="padding: 9px 12px; font-size: 0.88rem;">
-              <button class="navy-primary-btn" onclick="processManualEntry()" style="padding: 9px 16px; font-size: 0.88rem;">
-                Scan
-              </button>
-            </div>
-
-            <!-- Real-Time Scanner Result Preview Box -->
-            <div class="scanner-result-preview-wrap">
-              <div id="scan-result-card" class="scan-result-card" style="display: none;">
-                <div class="scan-status-banner" id="scan-result-banner"></div>
-                <div class="preview-attendee-details" id="scan-result-details"></div>
-              </div>
-
-              <div id="scan-result-placeholder" class="scan-placeholder-text">
-                Point camera at candidate's QR ticket or enter ticket ID to verify gate admission.
-              </div>
-            </div>
-
+          <div class="filter-pills-row">
+            <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">All (<span id="count-all">0</span>)</button>
+            <button type="button" class="filter-pill" data-filter="Male" onclick="setFilter('Male', this)">Male</button>
+            <button type="button" class="filter-pill" data-filter="Female" onclick="setFilter('Female', this)">Female</button>
+            <button type="button" class="filter-pill" data-filter="selected" onclick="setFilter('selected', this)">Selected (<span id="count-selected">0</span>)</button>
+            <button type="button" class="filter-pill" data-filter="pending" onclick="setFilter('pending', this)">Pending (<span id="count-pending">0</span>)</button>
           </div>
-
-          <!-- Right: Live Scanned History Log -->
-          <div class="admin-section-box">
-            <div class="box-head-row">
-              <h3>📜 Recent Gate Scans</h3>
-              <button class="glass-btn-subtle" onclick="clearLiveScanLog()" style="padding: 4px 10px; font-size: 0.74rem; border-radius: 6px; cursor: pointer;">
-                Clear All Logs
-              </button>
-            </div>
-
-            <div class="history-scroll-box" id="admin-scan-history-list" style="max-height: 480px;">
-              <!-- Populated from Neon DB -->
-            </div>
-          </div>
-
         </div>
+
+        <!-- Desktop & Tablet Table View -->
+        <div class="table-scroll-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Applicant Name &amp; ID</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Email Address</th>
+                <th>Program &amp; Semester</th>
+                <th>City</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card View (Shown automatically on screens < 768px) -->
+        <div class="mobile-cards-list" id="mobile-cards-container">
+          <!-- Populated dynamically -->
+        </div>
+
       </section>
 
     </div>
 
   </main>
 
-  <!-- ===================================================================
-       10-SECOND REVOKE / UNDO DELETION FLOATING TOAST
-       =================================================================== -->
-  <div class="admin-revoke-toast" id="admin-revoke-toast" style="display: none;">
-    <div class="revoke-toast-content">
-      <div class="revoke-toast-icon">⚠️</div>
-      <div class="revoke-toast-message">
-        <span id="revoke-toast-text">Candidate scheduled for deletion.</span>
-        <div class="revoke-progress-track">
-          <div class="revoke-progress-fill" id="revoke-progress-fill"></div>
-        </div>
-      </div>
-      <button class="btn-revoke-action" id="btn-revoke-action" onclick="revokePendingDeletion()">
-        ↩️ Revoke Deletion (<span id="revoke-countdown">10</span>s)
-      </button>
-    </div>
-  </div>
-
-  <!-- Feedback Toast -->
-  <div class="admin-transient-toast" id="admin-transient-toast" style="display: none;"></div>
-
-  <!-- ===================================================================
-       PAYMENT RECEIPT ZOOM LIGHTBOX MODAL
-       =================================================================== -->
-  <div class="glass-modal-overlay" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
-    <div class="glass-modal-box receipt-lightbox-box">
-      <div class="modal-glass-header">
-        <div class="modal-header-titles">
-          <h3 id="receipt-modal-title">Payment Verification Proof</h3>
-          <p id="receipt-modal-subtitle">Candidate details and uploaded transaction receipt</p>
-        </div>
-        <button class="modal-close-glass-btn" onclick="closeReceiptModal()" aria-label="Close modal">&times;</button>
-      </div>
-
-      <div class="modal-glass-body" style="text-align: center;">
-        <div class="receipt-zoom-container">
-          <img id="receipt-modal-img" src="" alt="Payment Receipt" class="receipt-full-zoom-img">
-        </div>
-
-        <div class="receipt-attendee-meta-bar" id="receipt-meta-bar">
-          <!-- Populated dynamically -->
-        </div>
-
-        <div class="receipt-actions-toolbar" id="receipt-actions-row">
-          <!-- Populated with Verify / Reject buttons -->
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================
-       INDIVIDUAL GMAIL DISPATCH & TICKET PASS MODAL
-       =================================================================== -->
-  <div class="glass-modal-overlay" id="email-ticket-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
-    <div class="glass-modal-box email-dispatcher-box">
-      <div class="modal-glass-header">
-        <div class="modal-header-titles">
-          <h3 id="email-modal-title">✉️ Candidate Gmail Dispatch &amp; Ticket Pass</h3>
-          <p id="email-modal-subtitle">Personalized email with official logos, scannable QR ticket, and PDF attachment</p>
-        </div>
-        <button class="modal-close-glass-btn" onclick="closeEmailTicketModal()" aria-label="Close modal">&times;</button>
-      </div>
-
-      <div class="modal-glass-body">
-        
-        <!-- Recipient & Subject Header -->
-        <div class="email-meta-head">
-          <div><strong>To (Candidate Gmail):</strong> <span id="dispatch-email-to">attendee@gmail.com</span></div>
-          <div><strong>Subject:</strong> <span id="dispatch-email-subject">Official Entry Pass - PAF-IAST Science Society 2-Day Seminar</span></div>
-          <div><strong>Attachment:</strong> <span id="dispatch-email-attachment" style="color: var(--navy-primary); font-weight: 700;">Ticket_PAFSS-26-001.pdf (Attached)</span></div>
-        </div>
-
-        <!-- Rendered Email Body with Logos & Visual Ticket Preview -->
-        <div class="email-preview-scroll-area" id="email-preview-container">
-          
-          <!-- Society and University Logos in Email Header -->
-          <div class="email-logos-header">
-            <img src="assets/university_logo.png" alt="PAF-IAST University" class="email-logo-img">
-            <span style="font-weight: 800; color: var(--navy-primary); font-size: 1.1rem;">•</span>
-            <img src="assets/society_logo.png" alt="PAF-IAST Science Society" class="email-logo-img">
-          </div>
-
-          <div class="email-letter-body" id="email-letter-content">
-            <!-- Populated dynamically with candidate details -->
-          </div>
-
-          <!-- Official Visual Ticket Card Preview with Working QR -->
-          <div class="email-ticket-mini-card">
-            <div class="email-ticket-details">
-              <span style="font-size: 0.72rem; letter-spacing: 0.05em; color: #94A3B8; text-transform: uppercase;">PAF-IAST Science Society</span>
-              <strong style="font-size: 1.05rem; color: #FFFFFF;" id="preview-ticket-name">Candidate Name</strong>
-              <span style="font-size: 0.8rem; color: #E2E8F0;" id="preview-ticket-univid">Univ ID: 001</span>
-              <span style="font-size: 0.78rem; color: #38BDF8;" id="preview-ticket-dates">Wed 4th &amp; Thu 5th Nov • 2:00 – 4:00 PM • B2 MPH</span>
-              <span style="font-size: 0.74rem; color: #34D399; font-weight: 700;">✅ 300 PKR Verified Pass • Both Keynotes</span>
-            </div>
-            <div class="email-ticket-qr-box" id="preview-ticket-qr">
-              <!-- Crisp working QR code rendered here -->
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Action Toolbar -->
-        <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
-          <button class="navy-primary-btn" id="btn-open-gmail-compose" onclick="launchGmailComposeDirectly()">
-            🚀 Open in Gmail Compose
-          </button>
-          <button class="glass-btn-subtle" onclick="copyEmailTextToClipboard()">
-            📋 Copy Email Text
-          </button>
-          <button class="btn-dl-pdf" id="btn-download-modal-pdf" onclick="downloadCurrentCandidatePDF()">
-            📥 Download Ticket PDF
-          </button>
-          <button class="glass-btn-subtle" onclick="closeEmailTicketModal()">
-            Close
-          </button>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================
-       BATCH GMAIL DISPATCH MODAL (ALL APPROVED CANDIDATES)
-       =================================================================== -->
-  <div class="glass-modal-overlay" id="batch-dispatch-modal" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
-    <div class="glass-modal-box batch-dispatch-box">
-      <div class="modal-glass-header">
-        <div class="modal-header-titles">
-          <h3 id="batch-modal-title">✉️ Batch Gmail Dispatch (All Approved Candidates)</h3>
-          <p>Send personalized tickets to all verified attendees</p>
-        </div>
-        <button class="modal-close-glass-btn" onclick="closeBatchDispatchModal()" aria-label="Close modal">&times;</button>
-      </div>
-
-      <div class="modal-glass-body">
-        
-        <div class="batch-stats-ribbon">
-          <div>
-            <strong style="font-size: 1.1rem; color: var(--navy-dark);" id="batch-count-ready">0</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted); margin-left: 4px;">Verified Attendees Ready for Dispatch</span>
-          </div>
-          <button class="glass-btn-subtle" onclick="copyAllApprovedEmailsBCC()" style="font-size: 0.78rem; padding: 5px 12px;">
-            📋 Copy All Emails (BCC)
-          </button>
-        </div>
-
-        <div class="batch-list-scroll" id="batch-candidates-list">
-          <!-- Populated with all approved candidates -->
-        </div>
-
-        <div style="display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-top: 14px;">
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="navy-primary-btn" onclick="launchBatchGmailCompose()">
-              🚀 Open Gmail for All (BCC)
-            </button>
-            <button class="glass-btn-subtle" onclick="downloadAllApprovedTickets()">
-              📥 Download All Ticket PDFs
-            </button>
-          </div>
-          <button class="glass-btn-subtle" onclick="closeBatchDispatchModal()">
-            Done
-          </button>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- Offscreen hidden QR holder for PDF generation -->
-  <div id="hidden-qr-generator" style="position: absolute; left: -9999px; top: -9999px; width: 200px; height: 200px;"></div>
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
 
   <script src="admin.js"></script>
 </body>
